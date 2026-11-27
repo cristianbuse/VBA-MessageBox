@@ -311,10 +311,11 @@ Private Sub RefreshButtons()
     Dim maxWidth As Single:     maxWidth = MAX_WIDTH + CCtrl(m_icon).Width _
                                          + SIDE_VALUE * 2 - btnGap
     Dim posLeft As Single
-    
+    Dim prevWidth As Single:    prevWidth = neededWidth
     '
     Do While neededWidth > maxWidth
         neededWidth = GetNeededWidth(shrink:=True)
+        If neededWidth >= prevWidth Then Exit Do
     Loop
     If neededWidth > currentWidth Then
         Dim deltaWidth As Single: deltaWidth = neededWidth - currentWidth
@@ -409,6 +410,7 @@ Attribute Show.VB_UserMemId = 0
     End With
     '
     On Error Resume Next
+    Dim eck As Long: eck = CallByName(Application, "EnableCancelKey", VbGet)
     CallByName Application, "EnableCancelKey", VbLet, 0
     On Error GoTo 0
     '
@@ -426,6 +428,10 @@ Attribute Show.VB_UserMemId = 0
     End If
 #End If
     Show = m_result
+    '
+    On Error Resume Next
+    CallByName Application, "EnableCancelKey", VbLet, eck
+    On Error GoTo 0
 End Function
 Private Function IsFormConnected(ByVal obj As Object) As Boolean
     If Not obj Is Nothing Then
